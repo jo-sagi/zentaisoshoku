@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+  <title>階段装飾</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="shortcut icon" href="./favicon.ico">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="階段装飾">
+  <meta name="description" content="比率18:7のイラストPNG等を450×175マスの階段装飾モザイクへ自動色分けし、1マス単位の手直しからv31互換の作業用PDF（25帯）一式までブラウザ完結で出力できる無料ツール。データは外部に送信されません。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="階段装飾">
+  <meta property="og:title" content="階段装飾">
+  <meta property="og:description" content="比率18:7のイラストを10色程度の階段装飾モザイクへ変換・手直し編集し、作業用PDF（25帯）とPNGをブラウザだけで生成できるツール。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mosaic-web:theme:v1');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {}
+    })();
+  </script>
+  <script defer src="mosaic-engine.js?v=4"></script>
+  <script defer src="mosaic-pdf.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header id="topbar" class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="2" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.92"/>
+            <rect x="7" y="2" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.38"/>
+            <rect x="12" y="2" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.72"/>
+            <rect x="2" y="7" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.45"/>
+            <rect x="7" y="7" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.92"/>
+            <rect x="12" y="7" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.35"/>
+            <rect x="2" y="12" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.75"/>
+            <rect x="7" y="12" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.5"/>
+            <rect x="12" y="12" width="4" height="4" rx="0.9" fill="currentColor" opacity="0.92"/>
+          </svg>
+        </span>
+        <h1 class="brand-title">階段装飾</h1>
+      </div>
+
+      <button type="button" id="btn-topbar-sample" class="topbar-sample-btn">サンプル画像で試す</button>
+
+      <!-- 表示モード切替（モザイク編集 / PDFプレビュー） -->
+      <div id="topbar-view-tabs" class="topbar-view-tabs is-hidden" role="tablist" aria-label="表示モード">
+        <button type="button" class="topbar-view-btn is-active" data-view-mode="edit" role="tab" aria-selected="true">モザイク編集</button>
+        <button type="button" class="topbar-view-btn" data-view-mode="pdf" role="tab" aria-selected="false">PDFプレビュー</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-theme" class="btn-theme" title="ダークモード／ライトモードを切替" aria-label="テーマを切替">
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"/>
+            <line x1="12" y1="2" x2="12" y2="4"/>
+            <line x1="12" y1="20" x2="12" y2="22"/>
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+            <line x1="2" y1="12" x2="4" y2="12"/>
+            <line x1="20" y1="12" x2="22" y2="12"/>
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン領域 -->
+    <div class="workspace">
+      <!-- 画像選択入力 -->
+      <input
+        type="file"
+        id="file-input"
+        class="file-input-anchor"
+        accept="image/*,.png,.jpg,.jpeg,.webp,.svg,.heic,.heif"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+      <!-- 色設定JSON読込入力 -->
+      <input
+        type="file"
+        id="json-input"
+        class="file-input-anchor"
+        accept=".json,application/json"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+
+      <!-- 左パネル：設定＆パレット -->
+      <aside class="inspector" aria-label="モザイク設定">
+        <div class="inspector-scroll">
+          <!-- 1. 色分け設定 -->
+          <section class="panel-section">
+            <div class="section-head">
+              <h2 class="section-title">色分け</h2>
+            </div>
+
+            <div id="color-count-row" class="setting-row-inline">
+              <label class="field-label" for="input-color-count">色数</label>
+              <div class="grid-stepper grid-stepper-compact">
+                <button type="button" class="grid-stepper-btn" data-step-target="input-color-count" data-step-delta="-1" aria-label="色数を減らす">‹</button>
+                <input type="number" id="input-color-count" class="input grid-stepper-input" value="10" min="2" max="16" step="1" inputmode="numeric" enterkeyhint="done">
+                <button type="button" class="grid-stepper-btn" data-step-target="input-color-count" data-step-delta="1" aria-label="色数を増やす">›</button>
+              </div>
+              <span class="setting-unit">色</span>
+            </div>
+
+            <div class="quick-actions-row">
+              <button type="button" id="btn-reconvert" class="btn-outline-sm" disabled title="現在の設定で元画像からモザイクを作り直す">
+                元画像から再変換
+              </button>
+            </div>
+
+            <div class="mosaic-spec-box">
+              <span class="mosaic-spec-main">450 × 175 マス（比率 18:7・全25帯）</span>
+              <span id="mosaic-spec-sub" class="mosaic-spec-sub">完成 900 × 350 cm（計 78,750 マス・1マス 2cm）</span>
+            </div>
+          </section>
+
+          <!-- 2. パレット＆手直し色選択 -->
+          <section class="panel-section">
+            <div class="section-head section-head-inline">
+              <h2 class="section-title">パレット (<span id="palette-count">0</span>色)</h2>
+            </div>
+            <p class="palette-hint">色を選んでペンで1マスずつ修正（左の✎で色名を変更）</p>
+            <div id="palette-list" class="palette-list" role="listbox" aria-label="色パレット"></div>
+          </section>
+
+          <!-- 3. 詳細設定（折りたたみ） -->
+          <section class="panel-section panel-section-last">
+            <button
+              type="button"
+              id="btn-detail-toggle"
+              class="detail-toggle"
+              aria-expanded="false"
+              aria-controls="detail-body"
+            >
+              <span>詳細設定</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div id="detail-body" class="detail-body is-hidden" role="region" aria-label="詳細設定">
+              <div class="option-row option-row-wide">
+                <span class="option-label">マス目表示</span>
+                <div class="segmented segmented-3" role="tablist" aria-label="マス目の表示">
+                  <button type="button" class="seg-btn is-active" data-grid-vis="auto" role="tab" aria-selected="true">自動</button>
+                  <button type="button" class="seg-btn" data-grid-vis="on" role="tab" aria-selected="false">オン</button>
+                  <button type="button" class="seg-btn" data-grid-vis="off" role="tab" aria-selected="false">オフ</button>
+                </div>
+              </div>
+
+              <div class="option-row option-row-wide">
+                <label class="option-label" for="btn-toggle-bands">帯の区切り線</label>
+                <div class="switch-control">
+                  <span id="bands-state-label" class="switch-state-text">オフ</span>
+                  <button type="button" id="btn-toggle-bands" class="switch-btn" role="switch" aria-checked="false" aria-label="帯の区切り線表示">
+                    <span class="switch-thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="option-row option-row-wide">
+                <label class="option-label" for="input-ghost-opacity">下絵の濃さ</label>
+                <div class="slider-wrap">
+                  <input type="range" id="input-ghost-opacity" class="range-slider" min="0" max="70" step="5" value="0">
+                  <span id="ghost-opacity-val" class="slider-val">0%</span>
+                </div>
+              </div>
+
+              <div class="option-row option-row-single-band">
+                <label class="option-label" for="input-single-band">1帯だけPDF</label>
+                <div class="grid-stepper grid-stepper-compact">
+                  <button type="button" class="grid-stepper-btn" data-step-target="input-single-band" data-step-delta="-1" aria-label="前の帯">‹</button>
+                  <input type="number" id="input-single-band" class="input grid-stepper-input" value="1" min="1" max="25" step="1" inputmode="numeric" enterkeyhint="done">
+                  <button type="button" class="grid-stepper-btn" data-step-target="input-single-band" data-step-delta="1" aria-label="次の帯">›</button>
+                </div>
+                <button type="button" id="btn-export-single-band" class="btn-outline-xs" disabled>保存</button>
+              </div>
+
+              <div class="detail-io-row">
+                <button type="button" id="btn-load-json" class="btn-outline-sm" disabled>色設定JSON読込</button>
+              </div>
+
+              <p class="detail-print-tip">ZIPには「モザイクセルデータ 1〜25.pdf（各12ページ）」「色別集計.csv」「450×175 PNG」「色設定JSON」が入ります</p>
+            </div>
+          </section>
+
+          <!-- エラー・警告メッセージ -->
+          <div id="error-notice" class="alert alert-error is-hidden" role="alert"></div>
+        </div>
+
+        <!-- 固定フッター：出力アクション -->
+        <div class="inspector-footer">
+          <div class="footer-export-row">
+            <button type="button" id="btn-download" class="btn-primary btn-export-main" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="btn-download-label">PDF保存 (ZIP)</span>
+            </button>
+            <button type="button" id="btn-save-png" class="btn-secondary-export btn-export-main" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>PNG保存</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右メイン：プレビュー＆手直しステージ -->
+      <main class="stage-column">
+        <div id="stage-viewport" class="stage-viewport" aria-label="プレビュー領域">
+          <!-- 上部フローティングバー -->
+          <div class="stage-top-bar">
+            <div class="stage-top-left">
+              <div id="stage-file-group" class="stage-file-group is-hidden">
+                <div id="stage-file-chip" class="stage-file-chip">
+                  <span id="file-name" class="stage-file-name"></span>
+                  <span id="file-meta" class="stage-file-meta"></span>
+                </div>
+                <div class="stage-file-actions" role="group" aria-label="ファイル操作">
+                  <button type="button" id="btn-file-change" class="stage-action-btn">変更</button>
+                  <button type="button" id="btn-file-clear" class="stage-clear-btn" title="ファイルをクリア" aria-label="ファイルをクリア">×</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-top-right">
+              <button type="button" id="btn-ghost-quick" class="stage-pill-btn is-hidden" aria-pressed="false" title="元画像をうっすら重ねて境界を見やすくする">
+                下絵
+              </button>
+              <button type="button" id="btn-compare" class="stage-pill-btn is-hidden" title="押している間、変換前の元画像を表示" aria-label="押している間、変換前の元画像を表示">
+                <span class="eye-icon-wrap" aria-hidden="true">
+                  <svg class="icon-eye-open" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-closed" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 11c2.5 4.2 6 6.2 10 6.2s7.5-2 10-6.2"/>
+                    <line x1="12" y1="17.2" x2="12" y2="20.5"/>
+                    <line x1="6.8" y1="15.8" x2="5.2" y2="18.6"/>
+                    <line x1="17.2" y1="15.8" x2="18.8" y2="18.6"/>
+                  </svg>
+                </span>
+                元画像
+              </button>
+              <button type="button" id="btn-pdf-download-band" class="stage-pill-btn is-hidden">
+                この帯のPDFを保存
+              </button>
+            </div>
+          </div>
+
+          <!-- 初期エンプティ状態 -->
+          <div id="empty-state" class="empty-state">
+            <div id="empty-dropzone" class="empty-dropzone" role="button" tabindex="0" aria-label="イラスト画像を選択またはドロップ">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+                  <line x1="9" y1="3" x2="9" y2="21"/>
+                  <line x1="15" y1="3" x2="15" y2="21"/>
+                  <line x1="3" y1="9" x2="21" y2="9"/>
+                  <line x1="3" y1="15" x2="21" y2="15"/>
+                </svg>
+              </div>
+              <p class="empty-title">画像を選択</p>
+              <p class="empty-desc">比率 18:7 の画像にのみ対応（PNG / JPG / SVG）</p>
+              <div class="privacy-note">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>データは外部に送信されません</span>
+              </div>
+              <!-- 枠内右下に静かに立つ白鷺 -->
+              <span class="empty-egret" aria-hidden="true">
+                <svg class="empty-egret-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.36" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12.3 2.1 C13.7 1.3 15.3 1.5 16.5 2.4" />
+                  <path d="M16.5 2.4 L21.2 4.1" stroke-width="1.18" />
+                  <path d="M16.1 2.8 C14.3 3.4 13.3 5.0 13.7 6.9 C14.1 8.1 15.3 8.9 14.4 10.6 C13.5 12.2 11.2 13.3 8.2 14.2 C6.6 14.7 5.1 15.1 3.8 15.7" />
+                  <path d="M3.8 15.7 C5.7 12.6 9.0 9.8 13.5 8.4" />
+                  <path d="M11.1 13.2 L11.1 21.1" />
+                  <path d="M9.3 13.9 L7.7 16.9 L10.1 18.6" />
+                  <path d="M5.7 21.1 L16.5 21.1" stroke-width="1.26" />
+                  <path d="M8.4 22.8 L13.8 22.8" stroke-width="1.06" opacity="0.65" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- ローディング表示 -->
+          <div id="loading-overlay" class="loading-overlay is-hidden" aria-live="polite">
+            <div class="spinner"></div>
+            <span id="loading-label">処理中...</span>
+          </div>
+
+          <!-- 画像の裏側に隠れている白鷺 -->
+          <div id="stage-egret-hidden" class="stage-egret stage-egret-hidden is-hidden" aria-hidden="true">
+            <span class="egret-mark">
+              <span class="egret-ripples"></span>
+              <svg class="egret-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.36" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.3 2.1 C13.7 1.3 15.3 1.5 16.5 2.4" />
+                <path d="M16.5 2.4 L21.2 4.1" stroke-width="1.18" />
+                <path d="M16.1 2.8 C14.3 3.4 13.3 5.0 13.7 6.9 C14.1 8.1 15.3 8.9 14.4 10.6 C13.5 12.2 11.2 13.3 8.2 14.2 C6.6 14.7 5.1 15.1 3.8 15.7" />
+                <path d="M3.8 15.7 C5.7 12.6 9.0 9.8 13.5 8.4" />
+                <path d="M11.1 13.2 L11.1 21.1" />
+                <path d="M9.3 13.9 L7.7 16.9 L10.1 18.6" />
+                <path class="egret-water-top" d="M5.7 21.1 L16.5 21.1" stroke-width="1.26" />
+                <path class="egret-water-bottom" d="M8.4 22.8 L13.8 22.8" stroke-width="1.06" opacity="0.65" />
+              </svg>
+            </span>
+          </div>
+
+          <!-- プレビューキャンバス -->
+          <div id="canvas-stage" class="canvas-stage is-hidden">
+            <div id="canvas-scroll-inner" class="canvas-scroll-inner">
+              <div class="canvas-frame">
+                <canvas id="preview-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- カーソル座標HUD（ホバー時表示） -->
+          <div id="cursor-hud" class="cursor-hud is-hidden" aria-hidden="true"></div>
+
+          <!-- 下部フローティング：手直しツールバー（編集モード時） -->
+          <div id="editor-dock" class="editor-dock is-hidden" role="toolbar" aria-label="手直しツール">
+            <span id="dock-active-swatch" class="dock-active-swatch" title="現在選択中の塗り色"></span>
+            <div class="dock-group" role="group" aria-label="操作ツール">
+              <button type="button" class="dock-btn is-active" data-tool="pan" title="移動・拡大確認 (H)">移動</button>
+              <button type="button" class="dock-btn" data-tool="pen" title="ペンで1マスずつ修正 (B)">ペン</button>
+            </div>
+
+            <div class="dock-sep" aria-hidden="true"></div>
+
+            <div class="dock-group" role="group" aria-label="履歴操作">
+              <button type="button" id="btn-redo" class="dock-btn" disabled title="戻した操作を1つ進める (Ctrl+Y)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 14l5-5-5-5"/>
+                  <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+                </svg>
+                <span>1つ進める</span>
+              </button>
+              <button type="button" id="btn-undo" class="dock-btn" disabled title="1つ前の状態に戻す (Ctrl+Z)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14L4 9l5-5"/>
+                  <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+                </svg>
+                <span>1つ戻す</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 下部フローティング：PDFプレビュー切替バー -->
+          <div id="pdf-preview-dock" class="pdf-preview-dock is-hidden" role="toolbar" aria-label="PDFページ切替">
+            <div class="pdf-nav-unit">
+              <span class="pdf-nav-k">帯</span>
+              <button type="button" id="pdf-band-prev" class="pdf-nav-arrow" aria-label="前の帯">‹</button>
+              <span id="pdf-band-label" class="pdf-nav-val">1 / 25</span>
+              <button type="button" id="pdf-band-next" class="pdf-nav-arrow" aria-label="次の帯">›</button>
+            </div>
+            <div class="dock-sep" aria-hidden="true"></div>
+            <div class="pdf-nav-unit">
+              <span class="pdf-nav-k">ページ</span>
+              <button type="button" id="pdf-page-prev" class="pdf-nav-arrow" aria-label="前のページ">‹</button>
+              <span id="pdf-page-label" class="pdf-nav-val">1 / 12 (左)</span>
+              <button type="button" id="pdf-page-next" class="pdf-nav-arrow" aria-label="次のページ">›</button>
+            </div>
+          </div>
+
+          <!-- フローティング・画面に合わせるボタン -->
+          <div id="zoom-toolbar" class="zoom-toolbar" role="toolbar" aria-label="表示操作" aria-hidden="true">
+            <button type="button" id="zoom-fit" class="zoom-fit-pill" tabindex="-1">画面に合わせる</button>
+          </div>
+
+          <!-- トースト通知 -->
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
